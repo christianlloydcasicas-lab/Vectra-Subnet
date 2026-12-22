@@ -11,7 +11,7 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 **Vectra (`NU` / `ν`)** turns cross-chain state verification across **7 EVM networks** into a competitive, economically incentivized Bittensor subnet:
 - **Zero-Trust Multi-Chain Verification:** Miners fetch external EVM transaction receipts and block `stateRoot` commitments across **Base, Ethereum, Arbitrum, Optimism, Polygon, Avalanche, and BNB Chain**, binding them with cryptographic hotkey signatures.
 - **Deterministic Consensus Scoring:** Validators independently verify transaction inclusion, finality, recipient/amount integrity, and `stateRoot` accuracy against external RPCs (including PoA `extraData` normalization)—assigning `0.0` immediately to any forged or inaccurate proof and ranking honest miners by response latency.
-- **On-Chain Subtensor EVM Settlement:** Validated proofs are committed directly to **`VectraOracle.sol`** on Subtensor EVM (`Chain 945`), enabling any downstream dApp on Bittensor to query `isProofVerified(bytes32)` in a single `STATICCALL`.
+- **On-Chain Subtensor EVM Settlement:** Validated proofs are committed directly to **`VectraOracle.sol`** on Subtensor EVM (`Chain 945`), enabling any downstream dApp on Bittensor to query `isProofVerified(uint256,bytes32)` in a single `STATICCALL`.
 
 ---
 
@@ -22,7 +22,7 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 | **`VectraOracle.sol` Contract (Chain 945)** | `0x927059ADb4F644767F3b0e01B0F4f477F15be8fd` |
 | **Oracle Deployment Tx (Chain 945)** | `0xe21d98c6bfad18f41e2c57942091421e5ea18ad5510b915f03c38d56bda21c9e` |
 | **On-Chain `totalProofsVerified()`** | `7` live cross-chain proofs settled across 7 EVM networks |
-| **Subtensor EVM RPC** | `https://opentensor.ai` |
+| **Subtensor EVM RPC** | `https://test.chain.opentensor.ai` |
 
 ### Verified Cross-Chain Settlements (`Chain 945`)
 
@@ -51,7 +51,7 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
          │  (3) Independent RPC verification + latency scoring -> Yuma Consensus weights
          ▼
 [VectraOracle.sol on Subtensor EVM (Chain 945)]
-         │  (4) `commitProof(...)` -> `isProofVerified(txHash) == true`
+         │  (4) `commitProof(...)` -> `isProofVerified(chainId, txHash) == true`
 ```
 
 ### Incentive Formula
