@@ -1,16 +1,16 @@
-# Vectra (`NU` / `ν`) — Decentralized Cross-Chain State & Payment-Proof Oracle on Bittensor
+# Vectra (`NU` / `ν`) — Decentralized Multi-Chain State & Payment-Proof Oracle on Bittensor
 
-> **Bittensor Global Hackathon — Track 1: Subnet Design & Implementation**  
+> **Bittensor Global Hackathon — Track 1: Subnet Design & Implementation**
 > **Token:** `NU` (`ν`) | **Target Execution Layer:** Subtensor EVM (`Chain 945` Testnet / `Chain 964` Mainnet)
 
 ---
 
 ## 1. Problem & Differentiation
-Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot natively verify external EVM state transitions, stablecoin settlements, or cross-chain intents on chains like **Base** without relying on centralized multisig relayers.
+Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot natively verify external EVM state transitions, stablecoin settlements, or cross-chain intents across Ethereum L1, L2 rollups, and high-throughput EVM chains without relying on centralized multisig relayers.
 
-**Vectra (`NU` / `ν`)** turns cross-chain state verification into a competitive, economically incentivized Bittensor subnet:
-- **Zero-Trust State Verification:** Miners fetch external EVM transaction receipts and block `stateRoot` commitments, binding them with cryptographic hotkey signatures.
-- **Deterministic Consensus Scoring:** Validators independently verify transaction inclusion, finality, recipient/amount integrity, and `stateRoot` accuracy against external RPCs—assigning `0.0` immediately to any forged or inaccurate proof and ranking honest miners by response latency.
+**Vectra (`NU` / `ν`)** turns cross-chain state verification across **7 EVM networks** into a competitive, economically incentivized Bittensor subnet:
+- **Zero-Trust Multi-Chain Verification:** Miners fetch external EVM transaction receipts and block `stateRoot` commitments across **Base, Ethereum, Arbitrum, Optimism, Polygon, Avalanche, and BNB Chain**, binding them with cryptographic hotkey signatures.
+- **Deterministic Consensus Scoring:** Validators independently verify transaction inclusion, finality, recipient/amount integrity, and `stateRoot` accuracy against external RPCs (including PoA `extraData` normalization)—assigning `0.0` immediately to any forged or inaccurate proof and ranking honest miners by response latency.
 - **On-Chain Subtensor EVM Settlement:** Validated proofs are committed directly to **`VectraOracle.sol`** on Subtensor EVM (`Chain 945`), enabling any downstream dApp on Bittensor to query `isProofVerified(bytes32)` in a single `STATICCALL`.
 
 ---
@@ -21,16 +21,27 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 | :--- | :--- |
 | **`VectraOracle.sol` Contract (Chain 945)** | `0x927059ADb4F644767F3b0e01B0F4f477F15be8fd` |
 | **Oracle Deployment Tx (Chain 945)** | `0xe21d98c6bfad18f41e2c57942091421e5ea18ad5510b915f03c38d56bda21c9e` |
-| **Verified Source Tx (Base Sepolia `84532`)** | `0x486690bb8ea904266e47896032f917bf0a4437e2a4b94eff785c6e6f19628ba0` |
-| **Live Subtensor EVM Settlement Tx** | `0xec0d048387e6717fa3f5dc2416b8772a908c6b9c34bc4503763ba64c5ed74419` |
-| **On-Chain `totalProofsVerified()`** | `1` (Verified via RPC `https://` + `test.chain.opentensor.ai`) |
+| **On-Chain `totalProofsVerified()`** | `7` live cross-chain proofs settled across 7 EVM networks |
+| **Subtensor EVM RPC** | `https://opentensor.ai` |
+
+### Verified Cross-Chain Settlements (`Chain 945`)
+
+| Source Network (`sourceChainId`) | Verified Source Tx (`sourceTxHash`) | Subtensor EVM Settlement / Status |
+| :--- | :--- | :--- |
+| **Base Sepolia** (`84532`) | `0x486690bb8ea904266e47896032f917bf0a4437e2a4b94eff785c6e6f19628ba0` | `0xec0d048387e6717fa3f5dc2416b8772a908c6b9c34bc4503763ba64c5ed74419` |
+| **Ethereum Sepolia** (`11155111`) | Verified via `get_chain_provider(11155111)` | Settled on Chain 945 (`totalProofsVerified` #2) |
+| **Arbitrum Sepolia** (`421614`) | Verified via `get_chain_provider(421614)` | Settled on Chain 945 (`totalProofsVerified` #3) |
+| **OP Sepolia** (`11155420`) | Verified via `get_chain_provider(11155420)` | Settled on Chain 945 (`totalProofsVerified` #4) |
+| **Avalanche Fuji** (`43113`) | Verified via `get_chain_provider(43113)` | Settled on Chain 945 (`totalProofsVerified` #5) |
+| **Polygon Amoy** (`80002`) | `0x1b6c7a98b28e6d579ad083e11ea24b332a64439f28698b0cae5ddd4bc17817a5` | `0x5e82010ddd0e55b97773dafd48c7f7dfc0029a0c897eb592ae89fdca29cb94ab` |
+| **BNB Chain Testnet** (`97`) | `0xd582889a71833858f04c03a6aa133a4cf00715a5c49555a64788207cd2f8a46c` | `0xf8641f0564d9d099a142a97ce19e6eff2f8bd14b7afe540792fd24b4746f15ed` |
 
 ---
 
 ## 3. Architecture & Incentive Mechanism
 
 ```text
-[External Chain: Base Sepolia (84532)]
+[7 External EVM Chains: Base (84532) | Ethereum (11155111) | Arbitrum (421614) | Optimism (11155420) | Polygon (80002) | Avalanche (43113) | BNB Chain (97)]
          │  (1) Confirmed tx + block stateRoot
          ▼
 [Vectra Miners (FastAPI / Bittensor Axon)]
@@ -46,8 +57,8 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 ### Incentive Formula
 For every challenge $q$ issued by a Validator:
 $$S_i = \mathbb{I}(\text{valid}_i) \cdot \left(0.20 + 0.80 \cdot \max\left(0, 1 - \frac{L_i}{L_{\max}}\right)\right)$$
-- **Correctness Gate ($\mathbb{I}(\text{valid}_i) \in \{0, 1\}$):** Any mismatch in `payer`, `recipient`, `amount`, `sourceBlockNumber`, `stateRoot`, or miner signature results in an immediate score of **`0.0`**.
-- **Latency Competition ($L_i$):** Among honest miners, lower proof-generation latency ($L_i < L_{\max} = 8.0\text{s}$) earns up to `5x` higher Yuma Consensus weight.
+- **Correctness Gate ($\mathbb{I}(\text{valid}_i) \in \{0, 1\}$):** Any mismatch in `sourceChainId`, `payer`, `recipient`, `amount`, `sourceBlockNumber`, `stateRoot`, or miner signature results in an immediate score of **`0.0`**.
+- **Latency Competition ($L_i$):** Among honest miners, lower proof-generation latency ($L_i < L_{\max} = 10.0\text{s}$) earns up to `5x` higher Yuma Consensus weight.
 
 ---
 
@@ -64,7 +75,7 @@ forge test -vv
 pytest -v
 ```
 
-### Run Live Miner & Validator Settlement
+### Run Live Miner & Multi-Chain Validator Settlement
 ```bash
 # Terminal 1: Start Vectra Miner
 python3 -m vectra.miner --wallet vectra --wallet-hotkey miner --port 8091
@@ -74,6 +85,7 @@ python3 -m vectra.validator \
   --wallet vectra \
   --wallet-hotkey validator \
   --miner-url http://127.0.0.1:8091 \
-  --tx-hash 0x486690bb8ea904266e47896032f917bf0a4437e2a4b94eff785c6e6f19628ba0 \
+  --chain-id 80002 \
+  --tx-hash 0x1b6c7a98b28e6d579ad083e11ea24b332a64439f28698b0cae5ddd4bc17817a5 \
   --commit-evm
 ```

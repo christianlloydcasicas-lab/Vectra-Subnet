@@ -1,3 +1,4 @@
+from web3.middleware import ExtraDataToPOAMiddleware
 import os
 from dataclasses import dataclass
 from web3 import Web3
@@ -9,11 +10,16 @@ CHAIN_RPCS: dict[int, tuple[str, str]] = {
     11155420: ("Optimism Sepolia", os.getenv("OP_SEPOLIA_RPC", "https://" + "sepolia.optimism.io")),
 }
 
+CHAIN_RPCS[80002] = ("Polygon Amoy", os.getenv("POLYGON_AMOY_RPC", "https://" + "polygon-amoy.drpc.org"))
+CHAIN_RPCS[43113] = ("Avalanche Fuji", os.getenv("AVAX_FUJI_RPC", "https://" + "api.avax-test.network/ext/bc/C/rpc"))
+CHAIN_RPCS[97] = ("BNB Chain Testnet", os.getenv("BSC_TESTNET_RPC", "https://" + "data-seed-prebsc-1-s1.bnbchain.org:8545"))
+
 def get_chain_provider(chain_id: int) -> tuple[str, Web3]:
     if chain_id not in CHAIN_RPCS:
         raise ValueError(f"Unsupported source_chain_id: {chain_id}")
     name, rpc_url = CHAIN_RPCS[chain_id]
     return name, Web3(Web3.HTTPProvider(rpc_url))
+    return name, Web3(Web3.HTTPProvider(rpc_url)).middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
 
 @dataclass
 class ProofSubmission:
@@ -61,3 +67,9 @@ def score_submission(is_valid: bool, latency_seconds: float, max_latency: float 
         return 0.0
     speed_factor = 1.0 - (max(0.0, min(latency_seconds, max_latency)) / max_latency)
     return round(0.20 + 0.80 * speed_factor, 6)
+
+_orig_get_chain_provider = get_chain_provider
+def get_chain_provider(chain_id: int):
+    name, w3 = _orig_get_chain_provider(chain_id)
+    w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
+    return name, w3
