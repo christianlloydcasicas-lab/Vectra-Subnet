@@ -22,6 +22,9 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 | **`VectraOracle.sol` Contract (Chain 945)** | `0x927059ADb4F644767F3b0e01B0F4f477F15be8fd` |
 | **Oracle Deployment Tx (Chain 945)** | `0xe21d98c6bfad18f41e2c57942091421e5ea18ad5510b915f03c38d56bda21c9e` |
 | **On-Chain `totalProofsVerified()`** | `7` live cross-chain proofs settled across 7 EVM networks |
+| **Bittensor Testnet NetUID** | `759` (`Vectra (NU)` — `started`, `pool emission: on`) |
+| **Subnet Registration Tx (Block 8718071)** | `8718071-0006` (Owner: `5Ea3AyP5EcZx2UE1f2wnr6QsyoV96uFA1rp4H3YrXZKfFMw1`) |
+| **Live Validator `set_weights` Extrinsic** | `8718177-0006` (`UID 0` -> `UID 1` weight `0.8200` @ `1.800s`) |
 | **Subtensor EVM RPC** | `https://test.chain.opentensor.ai` |
 
 ### Verified Cross-Chain Settlements (`Chain 945`)
