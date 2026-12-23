@@ -113,18 +113,15 @@ def submit_onchain_weights(wallet: bt.Wallet, network: str, netuid: int, scores:
             weights.append(max(float(sc), 0.0))
     if not uids:
         raise RuntimeError(f"No scored miner hotkeys registered on netuid {netuid}")
-
     cr_enabled = bool(getattr(metagraph, "commit_reveal_weights_enabled", False))
-    if cr_enabled and hasattr(bt, "CommitWeights"):
-        salt = list(os.urandom(8))
-        intent = bt.CommitWeights(netuid=netuid, uids=uids, weights=weights, salt=salt)
-        action = "commit_weights (CR enabled)"
+    if cr_enabled:
+        intent = bt.CommitWeights(netuid=netuid, uids=uids, weights=weights, commit_reveal_version=4)
+        mode = "commit_weights (CRV4)"
     else:
         intent = bt.SetWeights(netuid=netuid, uids=uids, weights=weights)
-        action = "set_weights"
-
+        mode = "set_weights"
     res = subtensor.execute(intent, wallet)
-    print(f"[Bittensor NetUID {netuid}] {action} uids={uids} weights={weights} -> success={getattr(res, 'success', res)} tx={getattr(res, 'extrinsic_id', getattr(res, 'tx_hash', res))}")
+    print(f"[Bittensor NetUID {netuid}] {mode} uids={uids} weights={weights} -> success={getattr(res, 'success', res)} tx={getattr(res, 'extrinsic_id', getattr(res, 'tx_hash', res))}")
 
 
 if __name__ == "__main__":
