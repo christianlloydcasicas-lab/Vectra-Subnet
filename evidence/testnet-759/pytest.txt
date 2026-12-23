@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/chris1991/projects/vectra-subnet/venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/chris1991/projects/vectra-subnet
+plugins: anyio-4.16.0
+collecting ... collected 5 items
+
+tests/test_vectra_multichain.py::test_supported_chains_registered PASSED [ 20%]
+tests/test_vectra_multichain.py::test_deterministic_commitment_hash_with_nonce PASSED [ 40%]
+tests/test_vectra_multichain.py::test_cryptographic_miner_signature_verification PASSED [ 60%]
+tests/test_vectra_multichain.py::test_scoring_rewards_fast_valid_and_zeros_invalid PASSED [ 80%]
+tests/test_vectra_multichain.py::test_anti_sybil_rank_decay_penalizes_clones PASSED [100%]
+
+=============================== warnings summary ===============================
+venv/lib/python3.14/site-packages/websockets/legacy/__init__.py:6
+  /home/chris1991/projects/vectra-subnet/venv/lib/python3.14/site-packages/websockets/legacy/__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+    warnings.warn(  # deprecated in 14.0 - 2024-11-09
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 5 passed, 1 warning in 0.67s =========================
