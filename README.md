@@ -43,7 +43,7 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 | **OP Sepolia** (`11155420`) | `0x67e7d3acfcb6ae88e6ded97d48db5d49ee6e8b6798c2ca4e35ea159ef4b21840` | `0xfbfb43bba5d0ec4cdcfd653a677ebce03530b8d15ebb8197ecb8857bda58acda` |
 | **Avalanche Fuji** (`43113`) | `0x89e5f3f99b1c773f0247cae77b7692f85b1643ce0543e527a1adc984dfdf2577` | `0xf21201fea12206e9254c44c7484fc650219a76ceb3671eeb80d0095fec2c298d` |
 | **Polygon Amoy** (`80002`) | `0x1b6c7a98b28e6d579ad083e11ea24b332a64439f28698b0cae5ddd4bc17817a5` | `0x5e82010ddd0e55b97773dafd48c7f7dfc0029a0c897eb592ae89fdca29cb94ab` |
-| **BNB Chain Testnet** (`97`) | `0xd582889a71833858f04c03a6aa133a4cf00715a5c49555a64788207cd2f8a46c` | Settled on Chain 945 (`totalProofsVerified #7`) |
+| **BNB Chain Testnet** (`97`) | `0xd582889a71833858f04c03a6aa133a4cf00715a5c49555a64788207cd2f8a46c` | `0xf8641f0564d9d099a142a97ce19e6eff2f8bd14b7afe540792fd24b4746f15ed` |
 
 ---
 
