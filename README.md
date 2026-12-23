@@ -25,6 +25,7 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 | **Bittensor Testnet NetUID** | `759` (`Vectra (NU)` — `started`, `pool emission: on`) |
 | **Subnet Registration Tx (Block 8718071)** | `8718071-0006` (Owner: `5Ea3AyP5EcZx2UE1f2wnr6QsyoV96uFA1rp4H3YrXZKfFMw1`) |
 | **Live Validator `set_weights` Extrinsic** | `8718177-0006` (`UID 0` -> `UID 1` weight `0.8200` @ `1.800s`) |
+| **Commit-Reveal Weights Enabled** | `8722215-0007` (`commit_reveal_weights_enabled = 1` on NetUID 759) |
 | **Subtensor EVM RPC** | `https://test.chain.opentensor.ai` |
 
 ### Verified Cross-Chain Settlements (`Chain 945`)

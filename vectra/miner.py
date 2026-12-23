@@ -9,11 +9,14 @@ from vectra.core.scoring import CHAIN_RPCS, get_chain_provider, compute_commitme
 app = FastAPI(title="Vectra (NU / v) Multi-Chain Oracle Miner")
 wallet: bt.Wallet | None = None
 
+
 class ProofRequest(BaseModel):
     source_tx_hash: str
     source_chain_id: int = 84532
     validator_hotkey: str
     timestamp: int
+    challenge_nonce: str = ""
+
 
 @app.get("/health")
 def health():
@@ -24,6 +27,7 @@ def health():
         "supported_chains": {cid: name for cid, (name, _) in CHAIN_RPCS.items()},
     }
 
+
 @app.post("/prove")
 def prove_transaction(req: ProofRequest, x_vectra_signature: str = Header(default="")):
     if wallet is None:
@@ -33,8 +37,10 @@ def prove_transaction(req: ProofRequest, x_vectra_signature: str = Header(defaul
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     if x_vectra_signature:
-        msg = f"{req.source_tx_hash}:{req.source_chain_id}:{req.timestamp}".encode()
-        if not Keypair(ss58_address=req.validator_hotkey).verify(msg, bytes.fromhex(x_vectra_signature.removeprefix("0x"))):
+        msg = f"{req.source_tx_hash}:{req.source_chain_id}:{req.timestamp}:{req.challenge_nonce}".encode()
+        if not Keypair(ss58_address=req.validator_hotkey).verify(
+            msg, bytes.fromhex(x_vectra_signature.removeprefix("0x"))
+        ):
             raise HTTPException(status_code=401, detail="Invalid validator signature")
     try:
         tx = w3.eth.get_transaction(req.source_tx_hash)
@@ -47,7 +53,17 @@ def prove_transaction(req: ProofRequest, x_vectra_signature: str = Header(defaul
     amount = int(tx["value"])
     state_root = "0x" + block["stateRoot"].hex()
     miner_hotkey = wallet.hotkey.ss58_address
-    commitment_hash = compute_commitment(miner_hotkey, req.source_tx_hash, payer, recipient, amount, state_root)
+    commitment_hash = compute_commitment(
+        miner_hotkey,
+        req.source_tx_hash,
+        payer,
+        recipient,
+        amount,
+        state_root,
+        req.challenge_nonce,
+    )
+    raw_sig = wallet.hotkey.sign(commitment_hash.encode())
+    sig_hex = "0x" + (raw_sig.hex() if isinstance(raw_sig, bytes) else str(raw_sig).removeprefix("0x"))
     payload = {
         "miner_hotkey": miner_hotkey,
         "source_tx_hash": req.source_tx_hash,
@@ -58,11 +74,12 @@ def prove_transaction(req: ProofRequest, x_vectra_signature: str = Header(defaul
         "amount": amount,
         "source_block_number": int(receipt["blockNumber"]),
         "state_root": state_root,
+        "challenge_nonce": req.challenge_nonce,
         "commitment_hash": commitment_hash,
+        "miner_signature": sig_hex,
     }
-    raw_sig = wallet.hotkey.sign(commitment_hash.encode())
-    sig_hex = raw_sig.hex() if isinstance(raw_sig, bytes) else str(raw_sig).removeprefix("0x")
-    return {"proof": payload, "miner_signature": "0x" + sig_hex}
+    return {"proof": payload, "miner_signature": sig_hex}
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
