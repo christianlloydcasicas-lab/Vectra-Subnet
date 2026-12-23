@@ -96,3 +96,62 @@ python3 -m vectra.validator \
   --tx-hash 0x1b6c7a98b28e6d579ad083e11ea24b332a64439f28698b0cae5ddd4bc17817a5 \
   --commit-evm
 ```
+## 5. Security & Threat Model
+
+Vectra hardens both the off-chain Bittensor consensus loop and the on-chain Subtensor EVM settlement layer against common oracle and subnet exploits:
+
+| Attack Vector | Mitigation in Vectra |
+| :--- | :--- |
+| **Cached Payload Replay** | Validators inject a fresh 32-byte `challengeNonce` into every `/prove` request. Miners must include this nonce inside the `keccak256` commitment hash signed by their SS58 hotkey, invalidating pre-computed responses. |
+| **Sybil Node Cloning** | Valid responses to the same challenge are ranked by latency ($r_i \in \{0, 1, 2, \dots\}$) and multiplied by the decay factor $\frac{1}{1 + \alpha \cdot r_i}$ ($\alpha = 0.5$). Spinning up duplicate miner hotkeys behind a single node dilutes rewards rather than multiplying them. |
+| **Validator Weight Copying** | `commit_reveal_weights_enabled = 1` is active on NetUID 759 (`extrinsic 8722215-0007`), preventing free-riding validators from copying weight vectors before commit-reveal decryption. |
+| **Forged Receipts & RPC Spoofing** | Validators independently query external chain RPCs, verify transaction finality, validate `payer`, `recipient`, `amount`, `sourceBlockNumber`, and block `stateRoot`, and assign `0.0` immediately on any mismatch. |
+| **PoA Header Variance** | Block header reconstruction normalizes Proof-of-Authority `extraData` fields so networks like Polygon Amoy and BNB Chain produce deterministic `stateRoot` checks without false rejections. |
+| **Unauthorized On-Chain Writes** | `VectraOracle.sol` restricts `commitProof(...)` exclusively to whitelisted validator addresses (`onlyValidator`), while allowing permissionless `STATICCALL` reads for downstream contracts. |
+
+---
+
+## 6. Downstream dApp Integration (`IVectraOracle`)
+
+Any smart contract deployed on **Subtensor EVM (Chain 945 Testnet / Chain 964 Mainnet)** can verify external EVM payment settlements or state transitions in a single `STATICCALL` without external bridge dependencies:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+interface IVectraOracle {
+    function isProofVerified(uint256 sourceChainId, bytes32 sourceTxHash)
+        external
+        view
+        returns (bool);
+}
+
+contract CrossChainIntentEscrow {
+    IVectraOracle public immutable vectraOracle;
+
+    constructor(address _oracle) {
+        vectraOracle = IVectraOracle(_oracle); // 0x927059ADb4F644767F3b0e01B0F4f477F15be8fd on Chain 945
+    }
+
+    function releaseEscrow(uint256 sourceChainId, bytes32 sourceTxHash, address recipient) external {
+        require(
+            vectraOracle.isProofVerified(sourceChainId, sourceTxHash),
+            "VectraOracle: external settlement not verified"
+        );
+        // Execute downstream settlement logic on Subtensor EVM
+    }
+}
+```
+
+---
+
+## 7. Mainnet Roadmap (`Chain 964` & `NU / ν` Tokenomics)
+
+1. **Phase 1 — Testnet Hardening (Complete on NetUID 759 / Chain 945):**
+   * Deployed `VectraOracle.sol`, settled live proofs across 7 EVM networks, enabled on-chain commit-reveal weights (`8722215-0007`), and verified end-to-end validator scoring (`8722311-0006`).
+2. **Phase 2 — Multi-Validator & Event-Log Indexing:**
+   * Expand validator participation across independent operators and add ERC-20 `Transfer` / custom event log verification alongside native transfers.
+3. **Phase 3 — Subtensor EVM Mainnet Launch (`Chain 964`):**
+   * Register the production `NU (ν)` subnet on Bittensor Mainnet, deploy `VectraOracle.sol` on Chain 964, and implement quorum-based proof finalization (k-of-n validator threshold).
+4. **Phase 4 — Sustainable Fee Loop & Ecosystem SDK:**
+   * Route protocol query fees from Subtensor EVM dApps (cross-chain DEXs, AI agent payment rails, and intent routers) back into `NU` alpha staking and validator/miner incentives.
