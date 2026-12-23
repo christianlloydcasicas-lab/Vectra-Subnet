@@ -1,5 +1,9 @@
 # Vectra (`NU` / `ν`) — Decentralized Multi-Chain State & Payment-Proof Oracle on Bittensor
 
+[![Vectra Live Portal](https://img.shields.io/badge/Live_Portal-Vectra_Explorer_(NetUID_759)-0a0a0a?style=flat-square)](https://christianlloydcasicas-lab.github.io/Vectra-Web/)
+
+> **Live Web Portal & Proof Explorer:** [https://christianlloydcasicas-lab.github.io/Vectra-Web/](https://christianlloydcasicas-lab.github.io/Vectra-Web/)
+
 > **Bittensor Global Hackathon — Track 1: Subnet Design & Implementation**
 > **Token:** `NU` (`ν`) | **Target Execution Layer:** Subtensor EVM (`Chain 945` Testnet / `Chain 964` Mainnet)
 
@@ -47,13 +51,13 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 
 ```text
 [7 External EVM Chains: Base (84532) | Ethereum (11155111) | Arbitrum (421614) | Optimism (11155420) | Polygon (80002) | Avalanche (43113) | BNB Chain (97)]
-         │  (1) Confirmed tx + block stateRoot
+         │  (1) Confirmed tx  block stateRoot
          ▼
 [Vectra Miners (FastAPI / Bittensor Axon)]
          │  (2) Signed cryptographic commitment (keccak256)
          ▼
 [Vectra Validators (Deterministic Verifier)]
-         │  (3) Independent RPC verification + latency scoring -> Yuma Consensus weights
+         │  (3) Independent RPC verification  latency scoring -> Yuma Consensus weights
          ▼
 [VectraOracle.sol on Subtensor EVM (Chain 945)]
          │  (4) `commitProof(...)` -> `isProofVerified(chainId, txHash) == true`
@@ -61,10 +65,10 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 
 ### Incentive Formula
 For every challenge $q$ issued by a Validator:
-$$S_i = \mathbb{I}(\text{valid}_i) \cdot \left(0.20 + 0.80 \cdot \max\left(0, 1 - \frac{L_i}{L_{\max}}\right)\right)$$
+$$S_i = \mathbb{I}(\text{valid}_i) \cdot \left(0.20  0.80 \cdot \max\left(0, 1 - \frac{L_i}{L_{\max}}\right)\right)$$
 - **Correctness Gate ($\mathbb{I}(\text{valid}_i) \in \{0, 1\}$):** Any mismatch in `sourceChainId`, `payer`, `recipient`, `amount`, `sourceBlockNumber`, `stateRoot`, or miner signature results in an immediate score of **`0.0`**.
 - **Challenge-Nonce Signature Binding:** Each query embeds a fresh 32-byte `challengeNonce` inside `commitment_hash` signed by the miner's SS58 hotkey to block cached payload replay.
-- **Anti-Sybil Rank Decay ($\alpha = 0.5$):** Valid miners responding to the same challenge are ranked by latency ($r_i \in \{0, 1, 2, \dots\}$) and scaled by $\frac{1}{1 + \alpha \cdot r_i}$, making node cloning unprofitable.
+- **Anti-Sybil Rank Decay ($\alpha = 0.5$):** Valid miners responding to the same challenge are ranked by latency ($r_i \in \{0, 1, 2, \dots\}$) and scaled by $\frac{1}{1  \alpha \cdot r_i}$, making node cloning unprofitable.
 - **Latency Competition ($L_i$):** Among honest miners, lower proof-generation latency ($L_i < L_{\max} = 10.0\text{s}$) earns up to `5x` higher Yuma Consensus weight.
 
 ---
@@ -103,7 +107,7 @@ Vectra hardens both the off-chain Bittensor consensus loop and the on-chain Subt
 | Attack Vector | Mitigation in Vectra |
 | :--- | :--- |
 | **Cached Payload Replay** | Validators inject a fresh 32-byte `challengeNonce` into every `/prove` request. Miners must include this nonce inside the `keccak256` commitment hash signed by their SS58 hotkey, invalidating pre-computed responses. |
-| **Sybil Node Cloning** | Valid responses to the same challenge are ranked by latency ($r_i \in \{0, 1, 2, \dots\}$) and multiplied by the decay factor $\frac{1}{1 + \alpha \cdot r_i}$ ($\alpha = 0.5$). Spinning up duplicate miner hotkeys behind a single node dilutes rewards rather than multiplying them. |
+| **Sybil Node Cloning** | Valid responses to the same challenge are ranked by latency ($r_i \in \{0, 1, 2, \dots\}$) and multiplied by the decay factor $\frac{1}{1  \alpha \cdot r_i}$ ($\alpha = 0.5$). Spinning up duplicate miner hotkeys behind a single node dilutes rewards rather than multiplying them. |
 | **Validator Weight Copying** | `commit_reveal_weights_enabled = 1` is active on NetUID 759 (`extrinsic 8722215-0007`), preventing free-riding validators from copying weight vectors before commit-reveal decryption. |
 | **Forged Receipts & RPC Spoofing** | Validators independently query external chain RPCs, verify transaction finality, validate `payer`, `recipient`, `amount`, `sourceBlockNumber`, and block `stateRoot`, and assign `0.0` immediately on any mismatch. |
 | **PoA Header Variance** | Block header reconstruction normalizes Proof-of-Authority `extraData` fields so networks like Polygon Amoy and BNB Chain produce deterministic `stateRoot` checks without false rejections. |
