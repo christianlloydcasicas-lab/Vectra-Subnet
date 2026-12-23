@@ -25,6 +25,7 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 | **Bittensor Testnet NetUID** | `759` (`Vectra (NU)` — `started`, `pool emission: on`) |
 | **Subnet Registration Tx (Block 8718071)** | `8718071-0006` (Owner: `5Ea3AyP5EcZx2UE1f2wnr6QsyoV96uFA1rp4H3YrXZKfFMw1`) |
 | **Live Validator `set_weights` Extrinsic** | `8718177-0006` (`UID 0` -> `UID 1` weight `0.8200` @ `1.800s`) |
+| **Latest Validator Weight Extrinsic** | `8722311-0006` (`UID 1` weight `0.898902` @ `1.264s` with challengeNonce) |
 | **Commit-Reveal Weights Enabled** | `8722215-0007` (`commit_reveal_weights_enabled = 1` on NetUID 759) |
 | **Subtensor EVM RPC** | `https://test.chain.opentensor.ai` |
 
@@ -38,7 +39,7 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 | **OP Sepolia** (`11155420`) | Verified via `get_chain_provider(11155420)` | Settled on Chain 945 (`totalProofsVerified` #4) |
 | **Avalanche Fuji** (`43113`) | Verified via `get_chain_provider(43113)` | Settled on Chain 945 (`totalProofsVerified` #5) |
 | **Polygon Amoy** (`80002`) | `0x1b6c7a98b28e6d579ad083e11ea24b332a64439f28698b0cae5ddd4bc17817a5` | `0x5e82010ddd0e55b97773dafd48c7f7dfc0029a0c897eb592ae89fdca29cb94ab` |
-| **BNB Chain Testnet** (`97`) | `0xd582889a71833858f04c03a6aa133a4cf00715a5c49555a64788207cd2f8a46c` | `0xf8641f0564d9d099a142a97ce19e6eff2f8bd14b7afe540792fd24b4746f15ed` |
+| **BNB Chain Testnet** (`97`) | `0xd582889a71833858f04c03a6aa133a4cf00715a5c49555a64788207cd2f8a46c` | Settled on Chain 945 (`totalProofsVerified #7`) |
 
 ---
 
@@ -62,6 +63,8 @@ Smart contracts deployed on **Subtensor EVM (`Chain 945` / `Chain 964`)** cannot
 For every challenge $q$ issued by a Validator:
 $$S_i = \mathbb{I}(\text{valid}_i) \cdot \left(0.20 + 0.80 \cdot \max\left(0, 1 - \frac{L_i}{L_{\max}}\right)\right)$$
 - **Correctness Gate ($\mathbb{I}(\text{valid}_i) \in \{0, 1\}$):** Any mismatch in `sourceChainId`, `payer`, `recipient`, `amount`, `sourceBlockNumber`, `stateRoot`, or miner signature results in an immediate score of **`0.0`**.
+- **Challenge-Nonce Signature Binding:** Each query embeds a fresh 32-byte `challengeNonce` inside `commitment_hash` signed by the miner's SS58 hotkey to block cached payload replay.
+- **Anti-Sybil Rank Decay ($\alpha = 0.5$):** Valid miners responding to the same challenge are ranked by latency ($r_i \in \{0, 1, 2, \dots\}$) and scaled by $\frac{1}{1 + \alpha \cdot r_i}$, making node cloning unprofitable.
 - **Latency Competition ($L_i$):** Among honest miners, lower proof-generation latency ($L_i < L_{\max} = 10.0\text{s}$) earns up to `5x` higher Yuma Consensus weight.
 
 ---
